@@ -29,7 +29,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
 
   return [
     {
-      id: 'lead-101',
+      id: '11111111-1111-4111-8111-111111110101',
       name: 'Priya Nair',
       company: 'Vanguard Logistics',
       role: 'VP of Operations',
@@ -55,7 +55,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, -2, 16, 0),
     },
     {
-      id: 'lead-102',
+      id: '11111111-1111-4111-8111-111111110102',
       name: 'Marcus Vance',
       company: 'Northstar Dental Group',
       role: 'Managing Partner',
@@ -82,7 +82,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, -1, 17, 5),
     },
     {
-      id: 'lead-103',
+      id: '11111111-1111-4111-8111-111111110103',
       name: 'Elena Rostova',
       company: 'Kestrel FinTech',
       role: 'Head of Revenue Ops',
@@ -108,7 +108,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, -1, 18, 10),
     },
     {
-      id: 'lead-104',
+      id: '11111111-1111-4111-8111-111111110104',
       name: 'Devon Brooks',
       company: 'Apex Fleet Solutions',
       role: 'Director of Sales',
@@ -133,12 +133,12 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, 0, 8, 45),
     },
     {
-      id: 'lead-105',
-      name: 'Hannah Lindqvist',
-      company: 'Nordic Timber Export',
+      id: '11111111-1111-4111-8111-111111110105',
+      name: 'Hannah Miller',
+      company: 'Cascade Timber Supply',
       role: 'Commercial Lead',
       phone: '+1 (206) 531-7719',
-      email: 'hannah@nordictimber.eu',
+      email: 'hannah@cascadetimber.com',
       source: 'LinkedIn',
       status: 'Contacted',
       nextFollowUp: tomorrowMorning,
@@ -146,9 +146,9 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       sheetsSyncStatus: 'Synced',
       lastSyncedAt: relativeLocalIso(now, -1, 14, 5),
       notes:
-        'Sent LinkedIn case study on regional distributor tracking. Follow up tomorrow morning PST.',
+        'Sent LinkedIn case study on Pacific Northwest distributor tracking. Follow up tomorrow morning PT.',
       sourceMetadata: {
-        channelHandle: 'linkedin.com/in/hannah-lindqvist',
+        channelHandle: 'linkedin.com/in/hannah-miller-ops',
         campaign: 'Supply Chain Content Lead Form',
         inboundSnippet:
           '"Downloaded the B2B pipeline guide. Interested in seeing Google Sheets two-way reporting."',
@@ -159,7 +159,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, -1, 14, 5),
     },
     {
-      id: 'lead-106',
+      id: '11111111-1111-4111-8111-111111110106',
       name: 'Carlos Mendez',
       company: 'Solstice Solar Partners',
       role: 'Regional GM',
@@ -186,7 +186,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, 0, 9, 20),
     },
     {
-      id: 'lead-107',
+      id: '11111111-1111-4111-8111-111111110107',
       name: 'Aisha Al-Mansoor',
       company: 'Meridian Freight Tech',
       role: 'Co-Founder',
@@ -211,7 +211,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, 0, 10, 5),
     },
     {
-      id: 'lead-108',
+      id: '11111111-1111-4111-8111-111111110108',
       name: 'Liam O’Connor',
       company: 'Harborview Medical Supply',
       role: 'Procurement Director',
@@ -237,7 +237,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, -1, 16, 45),
     },
     {
-      id: 'lead-109',
+      id: '11111111-1111-4111-8111-111111110109',
       name: 'Sophia Chen',
       company: 'Clearwater Biotech',
       role: 'Head of Partnerships',
@@ -264,7 +264,7 @@ export function createSeedLeads(now: Date = new Date()): Lead[] {
       updatedAt: relativeLocalIso(now, -2, 11, 30),
     },
     {
-      id: 'lead-110',
+      id: '11111111-1111-4111-8111-111111110110',
       name: 'Tariq Mahmood',
       company: 'CedarBuild Contractors',
       role: 'Operations Manager',

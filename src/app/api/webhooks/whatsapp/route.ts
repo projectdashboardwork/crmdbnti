@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createLead } from '@/lib/db';
-import { autoSyncCreatedLead } from '@/lib/lead-sync-service';
+import { syncLeadUpsert } from '@/lib/sheetsSync';
 
 const DEFAULT_FOLLOW_UP_MS = 24 * 60 * 60 * 1000;
 
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       inboundSnippet: messageText,
     });
 
-    const syncResult = await autoSyncCreatedLead(created);
+    const syncResult = await syncLeadUpsert(created);
 
     return NextResponse.json(
       {

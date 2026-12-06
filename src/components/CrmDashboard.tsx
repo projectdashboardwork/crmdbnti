@@ -319,7 +319,11 @@ export function CrmDashboard({
         return false;
       }
 
-      const data = (await response.json()) as { lead: Lead };
+      const data = (await response.json()) as {
+        lead: Lead;
+        syncOutcome?: string;
+        syncError?: string;
+      };
       mutationVersionRef.current += 1;
       setLeads((prev) => {
         const next = prev.map((item) => (item.id === leadId ? data.lead : item));
@@ -329,6 +333,12 @@ export function CrmDashboard({
       showToast({
         type: 'success',
         message: customToastMessage || `Saved updates for ${data.lead.name}.`,
+        detail:
+          data.syncOutcome === 'synced'
+            ? 'Updated row in Google Sheets'
+            : data.syncOutcome === 'failed'
+              ? data.syncError || 'Sheets sync failed (marked Pending)'
+              : undefined,
       });
       return true;
     } catch {
@@ -549,7 +559,10 @@ export function CrmDashboard({
       };
       mutationVersionRef.current += 1;
       setLeads((prev) => {
-        const next = [data.lead, ...prev];
+        const next = [
+          data.lead,
+          ...prev.filter((item) => item.id !== data.lead.id),
+        ];
         leadsRef.current = next;
         return next;
       });
@@ -600,7 +613,7 @@ export function CrmDashboard({
   ) {
     mutationVersionRef.current += 1;
     setLeads((prev) => {
-      const next = [lead, ...prev];
+      const next = [lead, ...prev.filter((item) => item.id !== lead.id)];
       leadsRef.current = next;
       return next;
     });

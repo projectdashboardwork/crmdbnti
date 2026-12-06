@@ -1,11 +1,20 @@
 import { NextResponse } from 'next/server';
 import { resetLeadsToSeed } from '@/lib/db';
+import { syncAllLeadsToSheets } from '@/lib/sheetsSync';
 
 export async function POST() {
   try {
-    const leads = await resetLeadsToSeed();
+    const seeded = await resetLeadsToSeed();
+    const syncResult = await syncAllLeadsToSheets({
+      respectAutoSync: true,
+      skipDemoMode: true,
+      customLeads: seeded,
+    });
+
     return NextResponse.json({
-      leads,
+      leads: syncResult.leads,
+      sheetSyncMode: syncResult.mode,
+      sheetSyncError: syncResult.error,
       message: 'Demo data reset to 10 sample leads.',
     });
   } catch (error) {

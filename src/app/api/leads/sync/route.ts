@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { syncPendingOrSelectedLeads } from '@/lib/lead-sync-service';
+import { syncAllLeadsToSheets } from '@/lib/sheetsSync';
 
 export async function POST(request: Request) {
   try {
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const result = await syncPendingOrSelectedLeads(ids);
+    const result = await syncAllLeadsToSheets({ ids });
 
     if (result.mode === 'unconfigured') {
       return NextResponse.json(

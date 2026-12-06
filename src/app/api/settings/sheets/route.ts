@@ -4,7 +4,7 @@ import {
   isValidHttpUrl,
   updateSheetsSettings,
 } from '@/lib/settings';
-import { delayMs, postToSheetsWebhook } from '@/lib/sheets-sync';
+import { delayMs, postToSheetsWebhook } from '@/lib/sheetsSync';
 
 export async function GET() {
   try {

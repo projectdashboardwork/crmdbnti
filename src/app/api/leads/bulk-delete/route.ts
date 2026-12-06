@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { deleteLeadsBulk } from '@/lib/db';
+import { syncLeadBulkDelete } from '@/lib/sheetsSync';
 
 export async function POST(request: Request) {
   try {
@@ -27,10 +28,15 @@ export async function POST(request: Request) {
     }
 
     const result = await deleteLeadsBulk(ids);
+    const sheetSync =
+      result.deletedCount > 0 ? await syncLeadBulkDelete(ids) : { ok: true };
+
     return NextResponse.json({
       ok: true,
       deletedCount: result.deletedCount,
       leads: result.leads,
+      sheetSynced: sheetSync.ok,
+      sheetSyncError: sheetSync.error,
     });
   } catch (error) {
     console.error('Failed to bulk delete leads:', error);

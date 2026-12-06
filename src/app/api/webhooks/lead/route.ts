@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createLead, isValidLeadSource } from '@/lib/db';
-import { autoSyncCreatedLead } from '@/lib/lead-sync-service';
+import { syncLeadUpsert } from '@/lib/sheetsSync';
 
 interface WebhookLeadPayload {
   name?: unknown;
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
 
     const deferDemoSync =
       request.headers.get('x-crm-defer-demo-sync') === '1';
-    const syncResult = await autoSyncCreatedLead(created, { deferDemoSync });
+    const syncResult = await syncLeadUpsert(created, { deferDemoSync });
 
     return NextResponse.json(
       {

@@ -26,53 +26,96 @@ interface SheetsSettingsModalProps {
   onResetDemoData: () => Promise<boolean>;
 }
 
-const APPS_SCRIPT_SNIPPET = `function doPost(e) {
+const APPS_SCRIPT_SNIPPET = `const HEADERS = [
+  'ID', 'Created At', 'Name', 'Source', 'Phone',
+  'Email', 'Status', 'Follow-Up Date', 'Notes'
+];
+
+function ensureHeaders(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+  }
+}
+
+function toRow(lead) {
+  return [
+    lead.id || '',
+    lead.createdAt || '',
+    lead.name || '',
+    lead.source || '',
+    lead.phone || '',
+    lead.email || '',
+    lead.status || 'New',
+    lead.followUpDate || '',
+    lead.notes || ''
+  ];
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = data.action || 'upsert';
 
-    if (data.action === 'test') {
-      return ContentService
-        .createTextOutput(JSON.stringify({ ok: true, message: 'Connected to Google Sheet' }))
-        .setMimeType(ContentService.MimeType.JSON);
+    if (action === 'test') {
+      return jsonOut({ ok: true, message: 'Connected to Google Sheet' });
     }
 
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow([
-        'ID', 'Created At', 'Name', 'Source', 'Phone',
-        'Email', 'Status', 'Follow-Up Date', 'Notes'
-      ]);
+    ensureHeaders(sheet);
+
+    if (action === 'upsert') {
+      const lead = data.lead || data;
+      const row = toRow(lead);
+      const lastRow = Math.max(sheet.getLastRow(), 1);
+      const ids = sheet.getRange(1, 1, lastRow, 1).getValues().flat();
+      const idx = ids.indexOf(lead.id);
+      if (idx >= 1) {
+        sheet.getRange(idx + 1, 1, 1, row.length).setValues([row]);
+      } else {
+        sheet.appendRow(row);
+      }
+      return jsonOut({ ok: true, action: 'upsert', id: lead.id });
     }
 
-    const row = [
-      data.id || '',
-      data.createdAt || '',
-      data.name || '',
-      data.source || '',
-      data.phone || '',
-      data.email || '',
-      data.status || 'New',
-      data.followUpDate || '',
-      data.notes || ''
-    ];
-
-    const lastRow = Math.max(sheet.getLastRow(), 1);
-    const ids = sheet.getRange(1, 1, lastRow, 1).getValues().flat();
-    const existingRow = ids.indexOf(data.id) + 1;
-
-    if (existingRow > 1) {
-      sheet.getRange(existingRow, 1, 1, row.length).setValues([row]);
-    } else {
-      sheet.appendRow(row);
+    if (action === 'delete') {
+      const lastRow = Math.max(sheet.getLastRow(), 1);
+      const ids = sheet.getRange(1, 1, lastRow, 1).getValues().flat();
+      const idx = ids.indexOf(data.id);
+      if (idx >= 1) {
+        sheet.deleteRow(idx + 1);
+      }
+      return jsonOut({ ok: true, action: 'delete', id: data.id });
     }
 
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, id: data.id }))
-      .setMimeType(ContentService.MimeType.JSON);
+    if (action === 'bulk_delete') {
+      const idSet = new Set(Array.isArray(data.ids) ? data.ids : []);
+      const lastRow = Math.max(sheet.getLastRow(), 1);
+      const ids = sheet.getRange(1, 1, lastRow, 1).getValues().flat();
+      for (let i = ids.length - 1; i >= 1; i--) {
+        if (idSet.has(ids[i])) {
+          sheet.deleteRow(i + 1);
+        }
+      }
+      return jsonOut({ ok: true, action: 'bulk_delete', count: idSet.size });
+    }
+
+    if (action === 'sync_all') {
+      const leads = Array.isArray(data.leads) ? data.leads : [];
+      sheet.clearContents();
+      const rows = [HEADERS].concat(leads.map(toRow));
+      sheet.getRange(1, 1, rows.length, HEADERS.length).setValues(rows);
+      return jsonOut({ ok: true, action: 'sync_all', count: leads.length });
+    }
+
+    return jsonOut({ ok: false, error: 'Unsupported action: ' + action });
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ ok: false, error: String(err) });
   }
 }`;
 

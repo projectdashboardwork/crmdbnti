@@ -6,6 +6,7 @@ import {
   isValidSheetsSyncStatus,
   updateLead,
 } from '@/lib/db';
+import { syncLeadDelete, syncLeadUpsert } from '@/lib/sheetsSync';
 import type { LeadPatchPayload } from '@/types/lead';
 
 export async function PATCH(
@@ -129,7 +130,13 @@ export async function PATCH(
       return NextResponse.json({ error: 'Lead not found.' }, { status: 404 });
     }
 
-    return NextResponse.json({ lead: updated });
+    const syncResult = await syncLeadUpsert(updated, { allowDemoMode: false });
+
+    return NextResponse.json({
+      lead: syncResult.lead,
+      syncOutcome: syncResult.outcome,
+      syncError: syncResult.error,
+    });
   } catch (error) {
     console.error('Failed to update lead:', error);
     return NextResponse.json(
@@ -149,7 +156,13 @@ export async function DELETE(
     if (!removed) {
       return NextResponse.json({ error: 'Lead not found.' }, { status: 404 });
     }
-    return NextResponse.json({ ok: true });
+
+    const sheetSync = await syncLeadDelete(id);
+    return NextResponse.json({
+      ok: true,
+      sheetSynced: sheetSync.ok,
+      sheetSyncError: sheetSync.error,
+    });
   } catch (error) {
     console.error('Failed to delete lead:', error);
     return NextResponse.json(
